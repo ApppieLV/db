@@ -86,7 +86,7 @@ uint64_t Table::select_sum(const std::string &column_name) const {
         }
     }
 
-    const auto& buffer_vector = this->buffer.at(column_name);
+    const auto &buffer_vector = this->buffer.at(column_name);
 
     for (const uint64_t &cell_value : buffer_vector) {
         total += cell_value;
