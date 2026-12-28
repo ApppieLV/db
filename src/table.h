@@ -1,6 +1,7 @@
 #ifndef DB_TABLE_H
 #define DB_TABLE_H
 #include <filesystem>
+#include <unordered_map>
 
 enum class ColumnType {
     UInt64
@@ -16,7 +17,12 @@ private:
     std::filesystem::path path;
     std::string name;
     std::vector<ColumnSchema> columns;
+    std::unordered_map<std::string, std::vector<uint64_t>> buffer;
+    uint64_t part_counter = 0;
     void create_table_meta();
+    void insert(const std::vector<uint64_t> &row);
+    void flush();
+    void clear();
     std::string get_column_type_name(const ColumnType &type);
 
 public:

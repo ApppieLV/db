@@ -1,6 +1,7 @@
 #include "table.h"
 #include <fstream>
 #include <iostream>
+#include "storage.h"
 
 
 Table::Table(const std::filesystem::path &path, const std::string &name, const std::vector<ColumnSchema> &columns) {
@@ -18,14 +19,48 @@ void Table::create_table() {
 void Table::create_table_meta() {
     std::ofstream file;
 
-    file.open(path / name / "data.meta", std::fstream::binary);
+    file.open(path / name / "data.meta");
 
     if (file.is_open()) {
-        for (const ColumnSchema& column: columns) {
+        for (const ColumnSchema &column: columns) {
             file << column.name << ":" << get_column_type_name(column.type) << "\n";
         }
     } else {
         throw std::runtime_error("Cannot open file for writing");
+    }
+}
+
+void Table::insert(const std::vector<uint64_t> &row) {
+    if (row.size() != columns.size()) {
+        throw std::invalid_argument("Count of values is not equal to count of columns");
+    }
+
+    for (size_t i = 0; i < columns.size(); i++) {
+        this->buffer[columns[i].name].push_back(row[i]);
+    }
+}
+
+void Table::flush() {
+    if (columns.empty() || buffer.empty() || buffer.begin()->second.empty()) {
+        return;
+    }
+
+    std::filesystem::path dir_path = path / name / ("part_" + std::to_string(part_counter));
+    std::filesystem::create_directories(dir_path);
+
+    for (const auto &column: columns) {
+        writeColumn((dir_path / (column.name + ".bin")),
+                    this->buffer.at(column.name));
+    }
+
+    this->part_counter++;
+
+    clear();
+}
+
+void Table::clear() {
+    for (auto &buffer: this->buffer) {
+        buffer.second.clear();
     }
 }
 
