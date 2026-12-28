@@ -19,15 +19,17 @@ private:
     std::vector<ColumnSchema> columns;
     std::unordered_map<std::string, std::vector<uint64_t>> buffer;
     uint64_t part_counter = 0;
+
     void create_table_meta();
-    void insert(const std::vector<uint64_t> &row);
-    void flush();
     void clear();
     std::string get_column_type_name(const ColumnType &type);
 
 public:
     Table(const std::filesystem::path &path, const std::string &name, const std::vector<ColumnSchema> &columns);
     void create_table();
+    void insert(const std::vector<uint64_t> &row);
+    void flush();
+    uint64_t select_sum(const std::string &column_name) const;
 };
 
 

@@ -13,6 +13,11 @@ Table::Table(const std::filesystem::path &path, const std::string &name, const s
 void Table::create_table() {
     std::filesystem::create_directories(path / name);
 
+    // init empty vectors at buffers to avoid an error when sum
+    for (const ColumnSchema &column : this->columns) {
+        buffer[column.name];
+    }
+
     create_table_meta();
 }
 
@@ -62,6 +67,33 @@ void Table::clear() {
     for (auto &buffer: this->buffer) {
         buffer.second.clear();
     }
+}
+
+uint64_t Table::select_sum(const std::string &column_name) const {
+    if (!this->buffer.contains(column_name)) {
+        throw std::invalid_argument("Passed column is missing");
+    }
+
+    uint64_t total = 0;
+
+    for (uint64_t i = 0; i < part_counter; i++) {
+        std::filesystem::path file_path = path / name / ("part_" + std::to_string(i)) / (column_name + ".bin");
+
+        std::vector<uint64_t> result = readColumn(file_path);
+
+        for (const uint64_t &cell_value : result) {
+            total += cell_value;
+        }
+    }
+
+    const auto& buffer_vector = this->buffer.at(column_name);
+
+    for (const uint64_t &cell_value : buffer_vector) {
+        total += cell_value;
+    }
+
+
+    return total;
 }
 
 std::string Table::get_column_type_name(const ColumnType &type) {
