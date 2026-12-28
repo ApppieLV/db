@@ -1,0 +1,28 @@
+#ifndef DB_TABLE_H
+#define DB_TABLE_H
+#include <filesystem>
+
+enum class ColumnType {
+    UInt64
+};
+
+struct ColumnSchema {
+    std::string name;
+    ColumnType type;
+};
+
+class Table {
+private:
+    std::filesystem::path path;
+    std::string name;
+    std::vector<ColumnSchema> columns;
+    void create_table_meta();
+    std::string get_column_type_name(const ColumnType &type);
+
+public:
+    Table(const std::filesystem::path &path, const std::string &name, const std::vector<ColumnSchema> &columns);
+    void create_table();
+};
+
+
+#endif //DB_TABLE_H

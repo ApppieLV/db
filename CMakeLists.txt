@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_executable(DB
         src/main.cpp
         src/storage.cpp
+        src/table.cpp
 )
 
 target_include_directories(DB PRIVATE src)
