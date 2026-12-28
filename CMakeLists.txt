@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.5)
+cmake_minimum_required(VERSION 3.25)
 project(DB CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(DB
         src/main.cpp
+        src/storage.cpp
 )
 
 target_include_directories(DB PRIVATE src)
